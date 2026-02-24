@@ -1,0 +1,176 @@
+-- DANH SÁCH ID ĐƯỢC PHÉP DÙNG (WHITELIST)
+local AllowedIDs = {
+    [8840176462] = true,
+    [4226287256] = true,
+    [9981387421] = true 
+}
+
+local Player = game.Players.LocalPlayer
+
+-- KIỂM TRA ID NGƯỜI DÙNG
+if not AllowedIDs[Player.UserId] then
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = "OK HUD 🇻🇳",
+        Text = "ID " .. Player.UserId .. " không có quyền truy cập!",
+        Duration = 10
+    })
+    return 
+end
+
+-- CẤU HÌNH
+local KeyLink = "https://link-target.net/3766284/pKDW0ccc5Vpi"
+local AdminKey = "nghiadang11331" 
+local MidKey = "vucuto2011"      
+local NewKey = "longma2013"
+local TruckIcon = "rbxassetid://135891338573216"
+
+if game.CoreGui:FindFirstChild("OkHudV36") then game.CoreGui.OkHudV36:Destroy() end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "OkHudV36"
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ResetOnSpawn = false
+
+local function StartPremiumMenu(mode)
+    local _G = { Flying = false, FlySpeed = 150, InfJump = false, WalkSpeed = 16, Noclip = false }
+    
+    local MainFrame = Instance.new("Frame", ScreenGui)
+    MainFrame.Size = UDim2.new(0, 280, 0, 360)
+    MainFrame.Position = UDim2.new(0.5, -140, 0.5, -180)
+    MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    MainFrame.Visible = false
+    MainFrame.Active = true
+    MainFrame.Draggable = true -- Hỗ trợ kéo chuột trên PC
+    Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 12)
+    
+    local S = Instance.new("UIStroke", MainFrame) 
+    S.Color = (mode == "VIP" and Color3.fromRGB(255, 215, 0)) or Color3.fromRGB(0, 255, 255)
+    S.Thickness = 2
+
+    -- ICON BẬT/TẮT
+    local ToggleBtn = Instance.new("ImageButton", ScreenGui)
+    ToggleBtn.Size = UDim2.new(0, 60, 0, 60)
+    ToggleBtn.Position = UDim2.new(0.02, 0, 0.15, 0)
+    ToggleBtn.Image = TruckIcon
+    ToggleBtn.BackgroundTransparency = 0.5
+    ToggleBtn.BackgroundColor3 = Color3.fromRGB(30,30,30)
+    Instance.new("UICorner", ToggleBtn, {CornerRadius = UDim.new(0.2, 0)})
+    Instance.new("UIStroke", ToggleBtn).Color = S.Color
+    
+    local function ToggleMenu()
+        MainFrame.Visible = not MainFrame.Visible
+    end
+    
+    ToggleBtn.MouseButton1Click:Connect(ToggleMenu)
+    
+    -- HỖ TRỢ PHÍM TẮT CHO PC (INSERT)
+    game:GetService("UserInputService").InputBegan:Connect(function(input, gpe)
+        if not gpe and (input.KeyCode == Enum.KeyCode.Insert or input.KeyCode == Enum.KeyCode.RightControl) then
+            ToggleMenu()
+        end
+    end)
+
+    -- [GIỮ NGUYÊN CÁC CHỨC NĂNG FLY, SPEED, NOCLIP TỪ V35...]
+    local Title = Instance.new("TextLabel", MainFrame)
+    Title.Size = UDim2.new(1, 0, 0, 40); Title.Text = "OK HUD PREMIUM 🇻🇳"; Title.TextColor3 = Color3.new(1, 1, 1); Title.Font = Enum.Font.GothamBold; Title.TextSize = 14; Title.BackgroundTransparency = 1
+
+    local function CreateToggle(name, pos, callback)
+        local b = Instance.new("TextButton", MainFrame)
+        b.Size = UDim2.new(0.43, 0, 0, 38); b.Position = pos; b.Text = name; b.TextSize = 11; b.BackgroundColor3 = Color3.fromRGB(30, 30, 30); b.TextColor3 = Color3.new(1, 1, 1); b.Font = Enum.Font.GothamBold
+        Instance.new("UICorner", b)
+        local st = false
+        b.MouseButton1Click:Connect(function()
+            st = not st
+            b.BackgroundColor3 = st and Color3.fromRGB(200, 0, 0) or Color3.fromRGB(30, 30, 30)
+            callback(st)
+        end)
+    end
+
+    CreateToggle("FLY", UDim2.new(0.05, 0, 0.18, 0), function(v)
+        _G.Flying = v
+        local char = Player.Character or Player.CharacterAdded:Wait()
+        local root = char:WaitForChild("HumanoidRootPart")
+        if v then
+            local bv = Instance.new("BodyVelocity", root); bv.Name = "OkF"; bv.maxForce = Vector3.new(9e9, 9e9, 9e9)
+            local bg = Instance.new("BodyGyro", root); bg.Name = "OkF"; bg.maxTorque = Vector3.new(9e9, 9e9, 9e9)
+            task.spawn(function()
+                while _G.Flying do
+                    game:GetService("RunService").Heartbeat:Wait()
+                    local cam = workspace.CurrentCamera
+                    local hum = char:FindFirstChildOfClass("Humanoid")
+                    if hum.MoveDirection.Magnitude > 0 then bv.velocity = cam.CFrame.LookVector * _G.FlySpeed else bv.velocity = Vector3.new(0, 0.1, 0) end
+                    bg.cframe = cam.CFrame; hum.PlatformStand = true
+                end
+                bv:Destroy(); bg:Destroy(); char.Humanoid.PlatformStand = false
+            end)
+        end
+    end)
+    CreateToggle("INF JUMP", UDim2.new(0.52, 0, 0.18, 0), function(v) _G.InfJump = v end)
+    CreateToggle("NOCLIP", UDim2.new(0.05, 0, 0.31, 0), function(v) _G.Noclip = v end)
+    CreateToggle("FIX LAG", UDim2.new(0.52, 0, 0.31, 0), function(v) 
+        for _, x in pairs(game:GetDescendants()) do if x:IsA("BasePart") then x.Material = "Plastic"; x.Reflectance = 0 end end
+    end)
+
+    local function CreateSlider(name, pos, min, max, def, callback)
+        local f = Instance.new("Frame", MainFrame); f.Size = UDim2.new(0.9, 0, 0, 50); f.Position = pos; f.BackgroundTransparency = 1
+        local l = Instance.new("TextLabel", f); l.Text = name .. ": " .. def; l.Size = UDim2.new(1, 0, 0, 20); l.TextSize = 11; l.TextColor3 = Color3.new(0.9,0.9,0.9); l.BackgroundTransparency = 1
+        local b = Instance.new("TextBox", f); b.Size = UDim2.new(1, 0, 0, 28); b.Position = UDim2.new(0, 0, 0, 20); b.BackgroundColor3 = Color3.fromRGB(25, 25, 25); b.Text = tostring(def); b.TextColor3 = S.Color; b.Font = Enum.Font.GothamBold
+        Instance.new("UICorner", b)
+        b.FocusLost:Connect(function()
+            local v = tonumber(b.Text) or def
+            v = math.clamp(v, min, max)
+            b.Text = tostring(v)
+            l.Text = name .. ": " .. v
+            callback(v)
+        end)
+    end
+
+    CreateSlider("FLY SPEED", UDim2.new(0.05, 0, 0.48, 0), 20, 1000, 150, function(v) _G.FlySpeed = v end)
+    CreateSlider("WALK SPEED", UDim2.new(0.05, 0, 0.68, 0), 16, 500, 16, function(v) _G.WalkSpeed = v end)
+
+    game:GetService("RunService").Stepped:Connect(function()
+        if _G.Noclip and Player.Character then for _, v in pairs(Player.Character:GetDescendants()) do if v:IsA("BasePart") then v.CanCollide = false end end end
+        pcall(function() if _G.WalkSpeed > 16 then Player.Character.Humanoid.WalkSpeed = _G.WalkSpeed end end)
+    end)
+    game:GetService("UserInputService").JumpRequest:Connect(function() if _G.InfJump then Player.Character.Humanoid:ChangeState("Jumping") end end)
+end
+
+-- ==========================================
+-- [BẢNG LOGIN - GIỮ NGUYÊN COOLDOWN 20P]
+-- ==========================================
+local KeyFrame = Instance.new("Frame", ScreenGui)
+KeyFrame.Size = UDim2.new(0, 260, 0, 240); KeyFrame.Position = UDim2.new(0.5, -130, 0.5, -120); KeyFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15); Instance.new("UICorner", KeyFrame)
+local KS = Instance.new("UIStroke", KeyFrame); KS.Color = Color3.fromRGB(0, 120, 255); KS.Thickness = 2
+local KT = Instance.new("TextLabel", KeyFrame); KT.Size = UDim2.new(1,0,0,40); KT.Text = "OK HUD - LOGIN"; KT.TextColor3 = Color3.new(1,1,1); KT.Font = Enum.Font.GothamBold; KT.BackgroundTransparency = 1
+local GetKeyBtn = Instance.new("TextButton", KeyFrame); GetKeyBtn.Size = UDim2.new(0.8, 0, 0, 30); GetKeyBtn.Position = UDim2.new(0.1, 0, 0.22, 0); GetKeyBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40); GetKeyBtn.Text = "GET KEY LINK"; GetKeyBtn.TextColor3 = Color3.new(1,1,1); Instance.new("UICorner", GetKeyBtn)
+
+GetKeyBtn.MouseButton1Click:Connect(function() 
+    setclipboard(KeyLink) 
+    GetKeyBtn.Text = "LINK COPIED!" 
+    task.wait(2) 
+    GetKeyBtn.Text = "GET KEY LINK" 
+end)
+
+local KI = Instance.new("TextBox", KeyFrame); KI.Size = UDim2.new(0.8, 0, 0, 35); KI.Position = UDim2.new(0.1, 0, 0.42, 0); KI.BackgroundColor3 = Color3.fromRGB(30, 30, 30); KI.PlaceholderText = "Enter Key..."; KI.Text = ""; KI.TextColor3 = Color3.new(1,1,1); Instance.new("UICorner", KI)
+local CB = Instance.new("TextButton", KeyFrame); CB.Size = UDim2.new(0.8, 0, 0, 40); CB.Position = UDim2.new(0.1, 0, 0.7, 0); CB.BackgroundColor3 = Color3.fromRGB(0, 120, 255); CB.Text = "CONFIRM"; CB.TextColor3 = Color3.new(1,1,1); CB.Font = Enum.Font.GothamBold; Instance.new("UICorner", CB)
+
+local cooldownActive = false
+CB.MouseButton1Click:Connect(function()
+    if cooldownActive then return end
+    if KI.Text == AdminKey then 
+        KeyFrame:Destroy(); StartPremiumMenu("VIP")
+    elseif KI.Text == MidKey or KI.Text == NewKey then 
+        KeyFrame:Destroy(); StartPremiumMenu("MID")
+    else 
+        cooldownActive = true
+        task.spawn(function()
+            local t = 1200 -- 20 PHÚT
+            while t > 0 do 
+                CB.Text = "LOCK: "..math.floor(t/60).."m ".. (t%60).."s"
+                task.wait(1) 
+                t = t - 1 
+            end
+            CB.Text = "CONFIRM"; cooldownActive = false
+        end)
+    end
+end)
